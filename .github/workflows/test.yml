@@ -1,0 +1,22 @@
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libegl1 libgl1 fonts-noto-cjk
+      - run: python3 -m venv .venv && .venv/bin/pip install -q -e . -r tests/requirements.txt && .venv/bin/misete setup
+      - run: .venv/bin/python tests/test_design.py
+      - run: .venv/bin/python tests/test_core.py
+      - run: .venv/bin/python tests/test_cloud.py
+      - run: .venv/bin/misete init sample && .venv/bin/misete make sample/script.yaml --draft
+      - run: .venv/bin/python tests/test_editor.py sample/script.misete

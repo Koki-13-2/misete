@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>misete</title><link rel="stylesheet" href="/app.css"><script src="/design.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#20262a;color:#eef2f1;font:15px/1.6 system-ui,"Hiragino Sans","Yu Gothic UI","Noto Sans CJK JP",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:36px 24px 60px}h1{font-size:26px;margin:0}h2{font-size:17px;margin:38px 0 12px}p{color:#a9b6b8;margin:4px 0}
+button,input,select{font:inherit;color:inherit}button{background:#3a454b;border:1px solid #4a575e;border-radius:6px;padding:7px 14px;cursor:pointer}button:hover{background:#46535a}button.pri{background:#c93f1b;border-color:#c93f1b;color:#fff;font-weight:700}button:disabled{opacity:.5}
+:focus-visible{outline:2px solid #ffd35c;outline-offset:2px}input,select{background:#171c1f;border:1px solid #3d484e;border-radius:6px;padding:8px 10px;width:100%}
+.start{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:26px}form{background:#2a3237;border:1px solid #3d484e;border-radius:12px;padding:20px 22px;display:grid;gap:12px;align-content:start}form h2{margin:0}label{display:grid;gap:3px;font-size:13px;color:#a9b6b8}label>*{font-size:15px;color:#eef2f1}form button{justify-self:start}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.p{background:#2a3237;border:1px solid #3d484e;border-radius:10px;overflow:hidden;position:relative}.p>button:first-child{all:unset;display:block;width:100%;cursor:pointer}.p>button:first-child:focus-visible{outline:2px solid #ffd35c}.p img,.p .no{width:100%;aspect-ratio:16/9;object-fit:contain;background:#171c1f;display:block}.p b{display:block;padding:9px 12px 0}.p small{display:block;padding:0 12px 10px;color:#a9b6b8}.p .x{position:absolute;right:6px;bottom:6px;padding:2px 8px;font-size:12px}
+#msg{color:#ffb09c;min-height:24px;margin-top:14px;white-space:pre-wrap}.top{display:flex;align-items:center;gap:14px}.top button{margin-left:auto}
+</style></head><body><main>
+<div class="top"><div><h1>misete</h1><p>アプリの紹介や操作説明の動画を作ります</p></div><button id="tpl">見た目のテンプレート</button></div>
+<div class="start">
+<form id="new"><h2>新しく作る</h2><label>動画の名前<input name="title" required placeholder="例: 新機能の紹介"></label><label>画面の形<select name="size"><option value="1920x1080">横長</option><option value="1080x1920">縦長</option><option value="1080x1080">正方形</option></select></label><label>見た目<select name="template" class="t"></select></label><button class="pri">作って開く</button><p>開いたあと、画面を録画するか、動画や画像を追加します。</p></form>
+<form id="build"><h2>台本から作る</h2><label>台本ファイルの場所<input name="script" required placeholder="例: C:\apps\my-app\videos\intro.yaml"></label><label>見た目<select name="template" class="t"><option value="">台本の指定のまま</option></select></label><button class="pri">録画して編集する</button><p>ブラウザを自動で操作して録画し、カットや字幕まで付けます。</p></form>
+</div><div id="msg" role="status"></div>
+<h2>最近の動画</h2><div id="list"></div>
+<h2>ほかの場所のプロジェクトを開く</h2><form id="open" style="grid-template-columns:1fr auto"><input name="dir" required placeholder="project.json のあるフォルダ" aria-label="プロジェクトのフォルダ"><button>開く</button></form>
+</main><script>
+const $=s=>document.querySelector(s),E=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e},msg=(t,ok)=>{$("#msg").textContent=t;$("#msg").style.color=ok?"#a9d6b0":""};
+const api=async(u,b)=>{const r=await fetch(u,b===undefined?{}:{method:"POST",body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error);return j},go=id=>location.href="/edit?p="+id;
+async function load(){const h=await api("/api/home");document.querySelectorAll(".t").forEach(s=>{const v=s.value;s.querySelectorAll("option:not([value=''])").forEach(o=>o.remove());h.templates.forEach(n=>s.append(E("option",{value:n,textContent:n})));if([...s.options].some(o=>o.value===v))s.value=v});
+ $("#list").replaceChildren(...(h.projects.length?h.projects.map(p=>{const o=E("button",{title:p.dir},p.thumb?E("img",{src:p.thumb,alt:""}):E("div",{className:"no"}),E("b",{textContent:p.title}),E("small",{textContent:new Date(p.time*1000).toLocaleString("ja-JP",{dateStyle:"medium",timeStyle:"short"})}));o.onclick=()=>api("/api/open",{dir:p.dir}).then(r=>go(r.id)).catch(e=>msg(e.message));const x=E("button",{className:"x",textContent:"一覧から外す",title:"ファイルは消しません"});x.onclick=()=>api("/api/forget",{dir:p.dir}).then(load);return E("div",{className:"p"},o,x)}):[E("p",{textContent:"まだありません。新しく作るか、台本から作ってください。"})]))}
+const on=(id,f)=>$(id).onsubmit=async e=>{e.preventDefault();const b=e.submitter||e.target.querySelector("button");b.disabled=true;msg("");try{await f(Object.fromEntries(new FormData(e.target)))}catch(x){msg(x.message)}b.disabled=false};
+on("#new",async d=>go((await api("/api/new",{...d,size:d.size.split("x").map(Number)})).id));on("#open",async d=>go((await api("/api/open",d)).id));
+on("#build",async d=>{await api("/api/build",d);for(;;){const j=await api("/api/build");if(j.state==="done")return go(j.id);if(j.state==="error")throw Error(j.error);msg(j.log,1);await new Promise(r=>setTimeout(r,500))}});
+$("#tpl").onclick=()=>designDlg({}).then(()=>$("#dd").addEventListener("close",load));load().catch(e=>msg(e.message));
+</script></body></html>

@@ -1,0 +1,52 @@
+# misete の台本。上から順に、話して、操作して、見せる。
+title: こんだて帖の紹介
+url: app.html                 # http://localhost:3000 なども可
+# app: npm run dev            # 録画の間だけ開発サーバーを起動する場合
+mask: ["#mail"]               # 録画の時点でぼかす場所 (メールアドレスやAPIキー)
+voice: { engine: openjtalk, speed: 1.05 }
+#voice: { engine: voicevox, speaker: 3 }   # VOICEVOX を起動していればこちらも使える
+# template: 夜                 # 見た目。misete template 画像.png --name 名前 で自作もできる
+# character: false           # キャラクターを出さない場合
+bgm: builtin
+
+scenes:
+  - name: はじめに
+    card: { title: "献立を考える時間を\nゼロにする", subtitle: 献立アプリ「こんだて帖」 }
+    emotion: happy
+    say: こんにちは、ラコです。今日は、一週間の献立をまとめて作ってくれるアプリ、こんだて帖を紹介します。
+
+  - name: 条件を入れる
+    telop: 1. 条件を入れる
+    say: 使い方は簡単です。まず、使いたい食材を入れます。
+    do:
+      - zoom: "main section:first-child"
+      - type: ["#food", キャベツ]
+      - say: 次に、人数を選びます。
+      - select: ["#people", 2人]
+      - zoom: out
+
+  - name: 献立を作る
+    telop: 2. 献立を作る
+    say: あとは、このボタンを押すだけです。
+    do:
+      - highlight: "#go"
+        label: ここを押す
+      - click: "#go"
+      - wait_for: "#total:visible"      # 6秒の待ち時間は自動で切られる
+      - wait: 0.5
+      - say: { text: 五日分の献立が、一度にできました。, emotion: surprised }
+      - telop: 待ち時間は自動でカット
+        y: 0.98
+      - sync:
+
+  - name: 食費を確認する
+    telop: 3. 食費を確認する
+    say: 食費の目安も、人数に合わせて計算されます。
+    do:
+      - spotlight: "#total"
+        dur: 3.5
+
+  - name: おわりに
+    card: { title: "今夜の献立から\n試してみてください", credit: true }
+    emotion: happy
+    say: 冷蔵庫に余っている食材から、ぜひ試してみてください。

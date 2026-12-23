@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "misete"
+version = "0.2.0"
+description = "台本や録画から、アプリの紹介・操作説明の動画を作るアプリ"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=2.1", "pyyaml>=6", "skia-python>=138", "opencv-python-headless>=4.10",
+  "imageio-ffmpeg>=0.5", "playwright>=1.49", "pyopenjtalk-plus>=0.4", "websocket-client>=1.8",
+]
+[project.scripts]
+misete = "misete.cli:main"
+[tool.setuptools]
+packages = ["misete"]
+[tool.setuptools.package-data]
+misete = ["web/*", "web/sample/*"]

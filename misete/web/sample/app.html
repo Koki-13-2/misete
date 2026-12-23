@@ -1,0 +1,29 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><title>こんだて帖</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,"Noto Sans CJK JP","Hiragino Sans","Yu Gothic UI",sans-serif;background:#fbf7ef;color:#2c2a26}
+header{display:flex;align-items:center;gap:16px;padding:16px 40px;background:#fff;border-bottom:1px solid #e8e0d0}
+header b{font-size:22px;color:#3f6b3a}header span{margin-left:auto;color:#6d675c}
+main{display:grid;grid-template-columns:400px 1fr;gap:32px;padding:32px 40px}
+section{background:#fff;border:1px solid #e8e0d0;border-radius:12px;padding:24px}
+h2{font-size:18px;margin:0 0 14px}label{display:block;font-size:14px;color:#6d675c;margin:12px 0 4px}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid #cfc6b4;border-radius:8px;background:#fff}
+button{font:inherit;font-weight:700;margin-top:20px;width:100%;padding:12px;border:0;border-radius:8px;background:#3f6b3a;color:#fff}
+button:hover{background:#345a30}button:disabled{background:#a9b8a5}
+#list{display:grid;gap:10px;min-height:330px;align-content:start}.empty{color:#8b8475;padding:120px 0;text-align:center}
+.d{display:flex;align-items:center;gap:16px;border:1px solid #e8e0d0;border-radius:10px;padding:13px 18px;animation:i .35s}
+.d i{font-style:normal;width:36px;color:#3f6b3a;font-weight:700}.d small{margin-left:auto;color:#6d675c}
+@keyframes i{from{opacity:0;transform:translateY(12px)}}
+#total{display:none;margin-top:16px;padding:14px 18px;border-radius:10px;background:#eef4ea;font-weight:700}
+</style>
+<header><b>こんだて帖</b><span id="mail">hanako.yamada@example.com</span></header>
+<main><section><h2>献立の条件</h2>
+<label>使いたい食材</label><input id="food" placeholder="例: 鶏肉">
+<label>人数</label><select id="people"><option>1人</option><option>2人</option><option>4人</option></select>
+<button id="go">1週間分を作る</button></section>
+<section><h2>今週の献立</h2><div id="list"><div class="empty">まだ献立がありません</div></div><div id="total"></div></section></main>
+<script>
+const menu=[["月","キャベツと豚肉の味噌炒め",420],["火","キャベツたっぷりお好み焼き",310],["水","鮭とキャベツの蒸し焼き",520],["木","ロールキャベツ",480],["金","焼きそば",290]];
+go.onclick=()=>{go.disabled=true;go.textContent="考えています…";
+ setTimeout(()=>{list.innerHTML="";menu.forEach((m,i)=>setTimeout(()=>{list.insertAdjacentHTML("beforeend",`<div class="d"><i>${m[0]}</i>${m[1]}<small>1人 ${m[2]}円</small></div>`);
+  if(i==4){const n=parseInt(people.value);total.style.display="block";total.textContent=`5日分の食費の目安 ${(menu.reduce((a,b)=>a+b[2],0)*n).toLocaleString()}円(${n}人)`;go.disabled=false;go.textContent="1週間分を作る"}},i*160))},6000)};
+</script></html>
