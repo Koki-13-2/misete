@@ -13,7 +13,7 @@ from .tts import synth
 DEFAULT = {
     "version": 1, "title": "無題", "width": 1920, "height": 1080, "layout": "stage",
     "voice": {"engine": "openjtalk", "speed": 1.0}, "readings": {},
-    "character": {"look": "rako", "show": True}, "captions": True, "click_sound": True,
+    "character": {"look": "neko", "show": True}, "captions": True, "click_sound": True,
     "bgm": {"file": "builtin", "volume": 0.5}, "theme": {}, "media": {}, "scenes": [],
 }
 LISTS = ("clips", "voices", "telops", "marks", "zooms", "inserts")

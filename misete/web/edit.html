@@ -173,7 +173,7 @@ function autocut(){const x=get(),c=x.o,A=P.media[c.media]?.active;if(!A||!("in"i
  const cut=(c.out-c.in)-out.reduce((n,v)=>n+v[1]-v[0],0);if(cut<.1)return say("切れる部分はありませんでした");edit(()=>{const i=x.s.clips.indexOf(c);x.s.clips.splice(i,1,...out.map(([a,b],j)=>({...c,id:uid("c"),in:a,out:b,hold:j===out.length-1?c.hold:0})))});sel=null;inspect();draw();say(`${cut.toFixed(1)}秒 切りました`)}
 function settings(b){b.append(E("h2",{textContent:"動画全体の設定"}));const S=(l,o,p,op={})=>field(b,l,o[p],v=>edit(()=>{const q=o===P?P:P[op.g];q[p]=v},"P"+l),op);
  S("動画の名前",P,"title");field(b,"画面の形",`${P.width}x${P.height}`,v=>edit(()=>{[P.width,P.height]=v.split("x").map(Number)}),{opts:{"1920x1080":"横長 1920×1080","1080x1920":"縦長 1080×1920","1080x1080":"正方形 1080×1080",[`${P.width}x${P.height}`]:`${P.width}×${P.height}`}});
- field(b,"キャラクター",P.character.show===false?"off":"on",v=>edit(()=>{P.character.show=v==="on"}),{opts:{on:P.character.look==="rako"?"ラコを出す":"自分の立ち絵を出す",off:"出さない"}});
+ field(b,"キャラクター",P.character.show===false?"off":"on",v=>edit(()=>{P.character.show=v==="on"}),{opts:{on:["neko","kuma","usagi"].includes(P.character.look)?"内蔵キャラを出す":"自分の立ち絵を出す",off:"出さない"}});
  S("画面の置き方",P,"layout",{opts:{stage:"キャラと字幕を横に置く",full:"録画を全面に出す"}});
  b.append(E("p",{textContent:"見た目: "+(P.template||"このプロジェクトだけの設定")}),E("div",{className:"row",style:"margin-top:4px"},E("button",{textContent:"見た目を変える",onclick:()=>$("#look").click()})));
  b.append(E("p",{textContent:"声: "+vname()}),E("div",{className:"row",style:"margin-top:4px"},E("button",{textContent:"声を選ぶ",onclick:voiceDlg})));

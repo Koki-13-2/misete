@@ -2,7 +2,7 @@
 import time
 from pathlib import Path
 import yaml
-from . import MiseteError, design
+from . import MiseteError, character, design
 from .media import cut_still, ingest
 from .model import clip_len, normalize, save, uid
 from .record import check, record, step_of
@@ -47,7 +47,7 @@ def build(script_path, pdir=None, log=print, template=None):
         c = proj["character"]
         proj["character"] = {"show": c} if isinstance(c, bool) else {"look": c}
     look = (proj.get("character") or {}).get("look")
-    if look and look != "rako":
+    if look and look not in character.BUILTIN:
         proj["character"]["look"] = str((base / look).resolve())
     theme = dict(script.get("theme") or {})
     if theme.get("logo"):
